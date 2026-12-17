@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shuffleboard-turnering</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#6b1522"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shuffle">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700&family=Passion+One:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#6b1522,#35090f);--deep:light-dark(#520e19,#26060b);--ink:#fff3e2;--soft:#f0c9b4;--wood:light-dark(#ecc48c,#d3a76c);--woodl:light-dark(#deb176,#c4975c);--dark:#2a1208;--red:#c9232b;--blue:#1b55b5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Passion One",Impact,sans-serif;line-height:1.05;margin:0;font-weight:700}
+h1{font-size:34px}h2{font-size:28px;margin-bottom:14px}h3{font-size:22px}
+.band{padding:22px max(16px,calc((100vw - 1100px)/2))}
+button,input,select{font:700 16px Barlow,system-ui,sans-serif;min-height:44px;border-radius:8px;border:0}
+button{cursor:pointer;touch-action:manipulation}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.two{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:4px 16px;padding-bottom:0!important}
+#status{color:var(--soft);font-size:14px}
+.lane{background:repeating-linear-gradient(0deg,var(--wood) 0 21px,var(--woodl) 21px 22px);color:var(--dark);border-radius:10px;padding:14px;box-shadow:0 0 0 6px var(--deep)}
+.lane header{padding:0;align-items:baseline}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
+.side{text-align:center}.side+.side{border-left:2px solid #2a120855;padding-left:14px}
+.name{font:700 25px/1.05 "Passion One",Impact,sans-serif;overflow-wrap:anywhere}
+.puck{width:112px;height:112px;border-radius:50%;margin:10px auto;display:grid;place-items:center;color:#fff;font:700 58px/1 "Passion One",Impact,sans-serif;border:10px solid #d9dce0;box-shadow:0 5px 0 #8b8f96,0 12px 0 #2a120833}
+.r .puck{background:var(--red)}.b .puck{background:var(--blue)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.keys button{background:var(--dark);color:#fff;padding:0}.keys .minus{background:#fff8ec;color:var(--dark);grid-column:span 2}
+.done{width:100%;background:#fff8ec;color:var(--dark);min-height:52px;padding:8px}.done.hot{background:var(--dark);color:#fff}
+.bo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}.bo button{background:#fff8ec;color:var(--dark);padding:0 12px}
+.next{margin-top:10px;font-weight:700}.wait{padding:40px 8px;text-align:center;font-size:18px}
+</style>
+<header class="band"><h1>Shuffleboard-turnering</h1><div id="status" role="status">Kobler til …</div></header>
+<main><section class="band"><div id="win"></div><div id="tables" class="two"></div></section>
+<style>
+.deep{background:var(--deep)}
+table{width:100%;border-collapse:collapse}th{font-size:14px;color:var(--soft);font-weight:500}
+th,td{padding:8px 4px;text-align:right;border-bottom:1px solid #fff3e233;font-variant-numeric:tabular-nums}
+th:nth-child(2),td:nth-child(2){text-align:left;width:50%}td:nth-child(2){font-weight:700;font-size:18px}
+th:first-child,td:first-child{width:28px;text-align:left}tr.q td:first-child{color:#ffd9a0;font-weight:700}
+tr.q td:nth-child(2)::after{content:"videre";font-size:13px;font-weight:500;color:var(--soft);margin-left:8px}
+#win:not(:empty){background:var(--wood);color:var(--dark);border-radius:10px;padding:20px;margin-bottom:22px;text-align:center}#win .big{font-size:46px}
+</style>
+<section class="band deep"><h2>Grupper</h2><div id="groups" class="two"></div></section>
+<style>
+.m{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #fff3e233;min-height:54px}
+.m span:last-of-type{text-align:left}.m>span:first-child{text-align:right}.m .w{font-weight:700}.m .l{color:var(--soft)}
+.m button{background:var(--wood);color:var(--dark);padding:0 10px;min-width:72px}.m i{font-style:normal;min-width:72px;text-align:center;color:var(--soft);font-size:14px}
+h3 small{font:500 14px Barlow,sans-serif;color:var(--soft)}
+</style>
+<section class="band"><h2>Sluttspill</h2><div id="playoff" class="two"></div></section>
+<section class="band deep"><h2>Gruppekamper</h2><p style="margin-top:-6px;color:var(--soft)">Feil resultat? Trykk på det, så åpnes kampen igjen på bordet.</p><div id="list" class="two"></div></section>
+<style>
+#names{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}#names label,.opt label{font-size:14px;color:var(--soft);display:block}
+#set input,#set select{width:100%;background:#fff8ec;color:var(--dark);padding:0 12px;margin-top:3px}
+.opt{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:end}.opt button{background:var(--wood);color:var(--dark);padding:0 16px}.opt label{flex:1 1 140px;max-width:260px}
+.opt #no{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--soft)}ul{padding-left:20px;max-width:66ch}
+</style>
+<section class="band" id="set"><h2>Regler og oppsett</h2>
+<ul><li>Én mot én. Gruppe A spiller på bord 1, gruppe B på bord 2. Bordene venter ikke på hverandre.</li><li id="rule"></li><li>Rangering: seire, så poengforskjell, så flest poeng. Uavgjort finnes ikke, spill én omgang til.</li></ul>
+<div id="names"></div>
+<div class="opt"><label>Spill først til<select id="target"><option>7</option><option>11</option><option>15</option><option>21</option></select></label><label>Sluttspill<select id="quarter"><option value="8">Alle 8, med kvartfinale</option><option value="4">De 4 beste</option></select></label><label>Semifinale, finale og bronse<select id="best"><option value="3">Best av 3</option><option value="1">Én kamp</option></select></label><button id="draw">Trekk nye grupper</button><button id="reset">Nullstill</button><button id="yes" hidden>Ja, slett alle resultater</button><button id="no" hidden>Avbryt</button></div></section></main>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KEY='shuffle-cup-v1';
+const ORDER=[[0,1],[2,3],[0,2],[1,3],[0,3],[1,2]],IDS=['a0','a1','a2','a3','a4','a5','b0','b1','b2','b3','b4','b5','q0','q1','q2','q3','s0','s1','f','br'];
+const DEF={names:['Andreas','Henning','Jim','Timo','Christian','Kristian','Tom','Martin'],target:11,quarter:true,best:3};
+let S={},col=null,ready=false,busy={},pend={};
+const n=x=>Math.max(0,Math.min(99,Number(x)||0));
+const cfg=()=>{const c=S.settings||{};return{names:DEF.names.map((d,i)=>String(c.names?.[i]||d).slice(0,20)),target:n(c.target)||11,quarter:c.quarter!==false,best:c.best===1?1:3}};
+const isBo=id=>cfg().best===3&&/^(s|f|br)/.test(id);
+// I best av 3 ligger hvert ferdige spill i g, som {a,b}
+const res=id=>{const m=S[id]||{},g=isBo(id)&&Array.isArray(m.g)?m.g.slice(0,3).map(x=>({a:n(x?.a),b:n(x?.b)})):[];return{a:n(m.a),b:n(m.b),g,done:m.done===true&&(isBo(id)?g.length>0:n(m.a)!==n(m.b))}};
+const tot=id=>{const r=res(id);return isBo(id)?{a:r.g.filter(x=>x.a>x.b).length,b:r.g.filter(x=>x.b>x.a).length}:r};
+const aWon=id=>{const t=tot(id);return t.a>t.b};
+const gm=g=>ORDER.map((p,i)=>({id:'ab'[g]+i,p:p.map(x=>x+g*4)}));
+const group=g=>{const t=[0,1,2,3].map(i=>({i:i+g*4,k:0,w:0,f:0,m:0}));for(const{id,p}of gm(g)){const r=res(id);if(!r.done)continue;const[x,y]=p.map(i=>t[i-g*4]);x.k++;y.k++;x.f+=r.a;x.m+=r.b;y.f+=r.b;y.m+=r.a;(r.a>r.b?x:y).w++}
+ return t.sort((x,y)=>y.w-x.w||(y.f-y.m)-(x.f-x.m)||y.f-x.f||x.i-y.i)};
+const all=g=>gm(g).every(m=>res(m.id).done);
+function play(){ // sluttspillets deltakere regnes ut fra resultatene
+ const ok=all(0)&&all(1),A=group(0).map(x=>x.i),B=group(1).map(x=>x.i),Q=cfg().quarter;
+ const q=Q?[[A[0],B[3]],[B[1],A[2]],[B[0],A[3]],[A[1],B[2]]].map((p,i)=>({id:'q'+i,p:ok?p:null})):[];
+ const from=(ms,w)=>ms.every(m=>m.p&&res(m.id).done)?ms.map(m=>m.p[aWon(m.id)===w?0:1]):null;
+ const s=[{id:'s0',p:Q?from(q.slice(0,2),true):ok?[A[0],B[1]]:null},{id:'s1',p:Q?from(q.slice(2),true):ok?[B[0],A[1]]:null}];
+ return{q,s,f:{id:'f',p:from(s,true)},br:{id:'br',p:from(s,false)}}}
+const started=id=>{const r=res(id);return r.a+r.b+r.g.length>0||r.done};
+const PO=['q0','q1','q2','q3','s0','s1','f','br'];
+const locked=id=>id==='f'||id==='br'?false:id[0]==='s'?started('f')||started('br'):id[0]==='q'?started(id<'q2'?'s0':'s1'):PO.some(started);
+const LABEL={q0:'Kvartfinale 1',q1:'Kvartfinale 2',q2:'Kvartfinale 3',q3:'Kvartfinale 4',s0:'Semifinale 1',s1:'Semifinale 2',f:'Finale',br:'Bronsefinale'};
+function queue(t){const P=play();return[...gm(t),...P.q.slice(t*2,t*2+2),P.s[t],t?P.br:P.f]}
+function put(id,v){if(!ready)return;S={...S,[id]:v};local();render();if(col){pend[id]=v;flush(id)}}
+async function flush(id){if(busy[id])return;busy[id]=true;try{while(pend[id]){const v=pend[id];delete pend[id];await col.doc(id).set(v)}say('Lagret')}catch(e){say('Kunne ikke lagre. Sjekk nett eller redigeringstilgang.')}busy[id]=false}
+function local(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function say(t){$('status').textContent=t}
+function render(){
+ const c=cfg(),N=i=>esc(c.names[i]),foc=document.activeElement?.id,dis=ready?'':' disabled',P=play();
+ $('tables').innerHTML=[0,1].map(t=>{const q=queue(t),open=q.filter(m=>!res(m.id).done),m=open[0],nx=open[1];
+  const title=m?LABEL[m.id]||`Gruppe ${'AB'[t]}, kamp ${+m.id[1]+1} av 6`:'';
+  if(!m||!m.p)return`<article class="lane"><h3>Bord ${t+1}</h3><div class="wait">${m?`${title}<br><b>Venter på bord ${2-t}</b>`:'Ferdigspilt'}</div></article>`;
+  const r=res(m.id),bo=isBo(m.id),T=tot(m.id),hit=Math.max(r.a,r.b)>=c.target&&r.a!==r.b;
+  const side=(k,i,cl)=>`<div class="side ${cl}"><div class="name">${N(m.p[i])}</div><div class="puck">${r[k]}</div><div class="keys">${[1,2,3,4,-1].map(d=>`<button id="t${t}${k}${d}" data-s="${m.id},${k},${d}"${d<0?' class="minus"':''} aria-label="${N(m.p[i])} ${d>0?'pluss':'minus'} ${Math.abs(d)}"${dis}>${d>0?'+'+d:'−1'}</button>`).join('')}</div></div>`;
+  return`<article class="lane"><header><h3>Bord ${t+1}</h3><b>${title}</b></header>${bo?`<div class="bo"><span>Best av 3, stilling <b>${T.a}–${T.b}</b></span>${r.g.length?`<button id="u${t}" data-edit="${m.id}"${dis}>Angre forrige spill</button>`:''}</div>`:''}<div class="vs">${side('a',0,'r')}${side('b',1,'b')}</div><button id="done${t}" class="done${hit?' hot':''}" data-done="${m.id}"${r.a===r.b||!ready?' disabled':''}>${r.a===r.b?'Kampen pågår':`Ferdig, ${N(m.p[r.a>r.b?0:1])} vant${bo?' spillet':''}`}</button><div class="next">${nx?nx.p?`Neste: ${N(nx.p[0])} mot ${N(nx.p[1])}`:`Neste: ${LABEL[nx.id]}`:'Siste kamp på dette bordet'}</div></article>`}).join('');
+ $('groups').innerHTML=[0,1].map(g=>`<div><h3>Gruppe ${'AB'[g]} <small>bord ${g+1}</small></h3><table><thead><tr><th></th><th>Spiller</th><th>Kamper</th><th>Seire</th><th>+/−</th></tr></thead><tbody>${group(g).map((x,i)=>`<tr${i<2&&all(g)&&!c.quarter?' class="q"':''}><td>${i+1}</td><td>${N(x.i)}</td><td>${x.k}</td><td>${x.w}</td><td>${x.f-x.m>0?'+':''}${String(x.f-x.m).replace('-','−')}</td></tr>`).join('')}</tbody></table></div>`).join('');
+ const HOLD={q0:['Vinner A','Firer B'],q1:['Toer B','Treer A'],q2:['Vinner B','Firer A'],q3:['Toer A','Treer B'],...(c.quarter?{s0:['Vinner kvart 1','Vinner kvart 2'],s1:['Vinner kvart 3','Vinner kvart 4']}:{s0:['Vinner A','Toer B'],s1:['Vinner B','Toer A']}),f:['Vinner semi 1','Vinner semi 2'],br:['Taper semi 1','Taper semi 2']};
+ const row=m=>{const r=res(m.id),T=tot(m.id),nm=i=>m.p?N(m.p[i]):HOLD[m.id][i],d=r.done&&m.p;return`<div class="m"><span class="${d?T.a>T.b?'w':'l':''}">${nm(0)}</span>${d?`<button id="e${m.id}" data-edit="${m.id}" aria-label="Endre resultat"${locked(m.id)||!ready?' disabled':''}>${T.a}–${T.b}</button>`:`<i>${started(m.id)?`${T.a}–${T.b}`:'mot'}</i>`}<span class="${d?T.b>T.a?'w':'l':''}">${nm(1)}</span></div>`};
+ $('playoff').innerHTML=[...P.q,...P.s,P.f,P.br].map(m=>`<div><h3>${LABEL[m.id]} <small>bord ${['q2','q3','s1','br'].includes(m.id)?2:1}${isBo(m.id)?', best av 3':''}</small></h3>${row(m)}</div>`).join('');
+ $('list').innerHTML=[0,1].map(g=>`<div><h3>Gruppe ${'AB'[g]}</h3>${gm(g).map(row).join('')}</div>`).join('');
+ const F=P.f.p,B=P.br.p,f=aWon('f')?0:1,b=aWon('br')?0:1;
+ $('win').innerHTML=F&&res('f').done?`<div class="big">${N(F[f])} vant!</div>2. ${N(F[1-f])}${B&&res('br').done?` · 3. ${N(B[b])} · 4. ${N(B[1-b])}`:''}`:'';
+ $('rule').textContent=c.quarter?'Alle møter alle i gruppen. Alle åtte går til kvartfinale, og god plassering gir lettere motstander.':'Alle møter alle i gruppen. De to beste går til semifinale.';
+ $('quarter').value=c.quarter?'8':'4';$('best').value=c.best;$('quarter').disabled=$('best').disabled=!ready||PO.some(started);
+ if(!$('names').contains(document.activeElement))$('names').innerHTML=[0,4,1,5,2,6,3,7].map(i=>`<label>Gruppe ${i<4?'A':'B'}<input id="n${i}" data-n="${i}" maxlength="20" autocomplete="off" value="${N(i)}"${dis}></label>`).join('');
+ $('target').value=c.target;$('target').disabled=$('reset').disabled=!ready;
+ $('draw').disabled=!ready||IDS.some(started);
+ if(foc&&document.activeElement?.id!==foc)$(foc)?.focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.s){const[id,k,x]=d.s.split(','),r=res(id);put(id,{...r,done:false,[k]:n(r[k]+Number(x))})}
+ if(d.done){const r=res(d.done);if(isBo(d.done)){const g=[...r.g,{a:r.a,b:r.b}],w=Math.max(g.filter(x=>x.a>x.b).length,g.filter(x=>x.b>x.a).length)>1;put(d.done,{a:0,b:0,g,done:w})}else put(d.done,{...r,done:true})}
+ if(d.edit){const r=res(d.edit),l=r.g[r.g.length-1];put(d.edit,l?{...l,g:r.g.slice(0,-1),done:false}:{...r,done:false});$('tables').scrollIntoView()}
+ const ask=v=>{$('yes').hidden=$('no').hidden=!v;$('reset').hidden=v};
+ if(b.id==='reset')ask(true);if(b.id==='no')ask(false);
+ if(b.id==='yes'){ask(false);IDS.filter(i=>S[i]).forEach(i=>put(i,{a:0,b:0,done:false}));scrollTo(0,0)}
+ if(b.id==='draw'){const c=cfg(),s=[0,1,2,3,4,5,6,7],v=s.map(i=>c.names[i]);for(let i=7;i;i--){const j=Math.floor(Math.random()*(i+1));[v[i],v[j]]=[v[j],v[i]]}s.forEach((x,i)=>c.names[x]=v[i]);put('settings',c)}
+});
+document.addEventListener('change',e=>{const c=cfg(),t=e.target;if(t.dataset.n&&t.value.trim()){c.names[t.dataset.n]=t.value.trim();put('settings',c)}if(t.id==='quarter'){c.quarter=t.value==='8';put('settings',c)}if(t.id==='best'){c.best=+t.value;put('settings',c)}if(t.id==='target'){c.target=n(t.value);put('settings',c)}});
+try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+render();
+const solo=()=>{if(ready)return;ready=true;col=null;say('Lagres bare på denne telefonen');render()};
+(async()=>{const tm=setTimeout(solo,10000);try{const db=await window.claude?.use?.('db');if(!db){clearTimeout(tm);return solo()}if(ready)return;
+ const c=db.collection('cup');c.onSnapshot(s=>{if(ready&&!col)return;if(!ready&&s.metadata?.fromCache)return;clearTimeout(tm);col=c;
+  const o={};s.docs.forEach(d=>o[d.id]=d.data());for(const id in S)if(pend[id]||busy[id])o[id]=S[id];S=o;if(!ready){ready=true;say('Lagres automatisk')}local();render()},()=>{clearTimeout(tm);ready?say('Mistet forbindelsen. Last siden på nytt.'):solo()})}catch(e){clearTimeout(tm);solo()}})();
+}
+</script></body></html>
